@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoVideo AI - Frame Linking (Videos Largos)</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .framelink-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            color: white;
+        }
+
+        .framelink-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .segment-progress {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .segment-box {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .segment-box.completed {
+            background: var(--accent-success);
+            border-color: var(--accent-success);
+            color: white;
+        }
+
+        .segment-box.generating {
+            background: var(--accent-warning);
+            border-color: var(--accent-warning);
+            color: white;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .segment-box.pending {
+            background: var(--bg-tertiary);
+            color: var(--text-tertiary);
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+
+        .project-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .project-status {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .project-status.pending {
+            background: rgba(148, 163, 184, 0.2);
+            color: #94a3b8;
+        }
+
+        .project-status.generating {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .project-status.completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .project-status.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .nav-tab.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎬</span>
+                <h1>AutoVideo AI <span style="color: var(--accent-secondary);">Frame Linking</span></h1>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn" onclick="window.location.href='/'">
+                    <span class="icon">←</span>
+                    Videos Cortos
+                </button>
+            </nav>
+        </header>
+
+        <!-- Main -->
+        <main class="main">
+            <!-- Intro Banner -->
+            <div class="framelink-header">
+                <div class="framelink-badge">✨ BETA - Videos Largos</div>
+                <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Frame Linking Technology</h2>
+                <p style="opacity: 0.9;">Genera videos de hasta 3 minutos conectando múltiples segmentos con IA</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="create" onclick="switchTab('create')">
+                    ✨ Crear Video Largo
+                </button>
+                <button class="nav-tab" data-tab="projects" onclick="switchTab('projects')">
+                    📊 Mis Proyectos
+                </button>
+                <button class="nav-tab" data-tab="docs" onclick="switchTab('docs')">
+                    📖 Documentación
+                </button>
+            </div>
+
+            <!-- Tab: Crear -->
+            <div class="tab-content active" id="create-tab">
+                <div class="create-container">
+                    <!-- Form -->
+                    <div class="form-card">
+                        <h3 style="margin-bottom: 1.5rem;">Nuevo Video Largo</h3>
+
+                        <form id="framelink-form">
+                            <div class="form-group">
+                                <label for="fl-prompt" class="form-label">
+                                    Concepto del Video <span class="label-required">*</span>
+                                </label>
+                                <textarea id="fl-prompt" class="form-textarea" rows="4"
+                                    placeholder="Ej: Un viaje épico por las montañas al atardecer, desde el valle hasta la cumbre, con drones cinematográficos..."
+                                    required></textarea>
+                                <div class="form-hint">
+                                    💡 Describe la historia completa. Gemini generará prompts coherentes para cada
+                                    segmento.
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="fl-duration" class="form-label">Duración Total</label>
+                                <select id="fl-duration" class="form-select">
+                                    <option value="30s">30 segundos (6 segmentos)</option>
+                                    <option value="1min" selected>1 minuto (12 segmentos)</option>
+                                    <option value="2min">2 minutos (24 segmentos)</option>
+                                    <option value="3min">3 minutos (36 segmentos)</option>
+                                </select>
+                                <div class="form-hint" id="duration-hint">
+                                    ⏱️ Tiempo estimado: 24-36 minutos | Costo: ~$0.72
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="fl-model" class="form-label">Modelo de IA</label>
+                                <select id="fl-model" class="form-select">
+                                    <option value="stable-video-diffusion">Stable Video Diffusion (Realista, Alta
+                                        Calidad) ⭐</option>
+                                    <option value="animatediff">AnimateDiff (Artístico, Más Rápido) 🎨</option>
+                                </select>
+                                <div class="form-hint">
+                                    💰 SVD: $0.06/seg | AnimateDiff: $0.04/seg
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <input type="checkbox" id="fl-enhance" checked style="margin-right: 0.5rem;">
+                                    Mejorar prompts con Gemini AI
+                                </label>
+                                <div class="form-hint">
+                                    ✨ Recomendado: Genera una narrativa coherente entre segmentos
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                                    Limpiar
+                                </button>
+                                <button type="submit" class="btn btn-primary btn-large" id="fl-submit-btn">
+                                    <span class="icon">🎬</span>
+                                    Generar Video Largo
+                                    <div class="btn-shine"></div>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Tips -->
+                    <div class="tips-panel">
+                        <h3 class="tips-title">💡 Tips para Videos Largos</h3>
+
+                        <div class="tip-item">
+                            <div class="tip-icon">📖</div>
+                            <div class="tip-content">
+                                <strong>Narrativa Clara</strong>
+                                <p>Describe el inicio, desarrollo y final de tu historia</p>
+                            </div>
+                        </div>
+
+                        <div class="tip-item">
+                            <div class="tip-icon">🎨</div>
+                            <div class="tip-content">
+                                <strong>Estilo Consistente</strong>
+                                <p>Mantén el mismo estilo visual en todo el prompt</p>
+                            </div>
+                        </div>
+
+                        <div class="tip-item">
+                            <div class="tip-icon">⏱️</div>
+                            <div class="tip-content">
+                                <strong>Paciencia</strong>
+                                <p>Videos de 1min toman 30-40 minutos en generar</p>
+                            </div>
+                        </div>
+
+                        <div class="tip-item">
+                            <div class="tip-icon">💰</div>
+                            <div class="tip-content">
+                                <strong>Costos</strong>
+                                <p>Videos largos cuestan más. Empieza con 30s para probar</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Proyectos -->
+            <div class="tab-content" id="projects-tab">
+                <div class="view-header">
+                    <div>
+                        <h2 class="view-title">Mis Proyectos Frame Linking</h2>
+                        <p class="view-subtitle">Estado de tus videos largos en generación</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="loadProjects()">
+                        <span class="icon">🔄</span>
+                        Actualizar
+                    </button>
+                </div>
+
+                <div id="projects-list">
+                    <div class="empty-state">
+                        <div class="empty-icon">🎬</div>
+                        <h3>No hay proyectos aún</h3>
+                        <p>Crea tu primer video largo en la pestaña "Crear"</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Docs -->
+            <div class="tab-content" id="docs-tab">
+                <div class="form-card">
+                    <h2>📖 ¿Qué es Frame Linking?</h2>
+                    <p>Frame Linking es una técnica para generar videos largos (30s - 3min) usando modelos de IA que
+                        solo generan videos cortos.</p>
+
+                    <h3 style="margin-top: 2rem;">🎯 Cómo Funciona</h3>
+                    <ol>
+                        <li><strong>División:</strong> Tu concepto se divide en N segmentos coherentes</li>
+                        <li><strong>Generación:</strong> Cada segmento (5s) se genera con IA</li>
+                        <li><strong>Conexión:</strong> El último frame del segmento anterior se usa como inicio del
+                            siguiente</li>
+                        <li><strong>Combinación:</strong> Todos los segmentos se unen en un video final</li>
+                    </ol>
+
+                    <h3 style="margin-top: 2rem;">⏱️ Tiempos Estimados</h3>
+                    <ul>
+                        <li>30 segundos: 12-18 minutos</li>
+                        <li>1 minuto: 24-36 minutos</li>
+                        <li>2 minutos: 48-72 minutos</li>
+                        <li>3 minutos: 72-108 minutos</li>
+                    </ul>
+
+                    <h3 style="margin-top: 2rem;">💰 Costos Aproximados</h3>
+                    <table style="width: 100%; margin-top: 1rem; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th
+                                    style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                                    Duración</th>
+                                <th
+                                    style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                                    SVD</th>
+                                <th
+                                    style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                                    AnimateDiff</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">30s (6 seg)
+                                </td>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">$0.36</td>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">$0.24</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">1min (12 seg)
+                                </td>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">$0.72</td>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">$0.48</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">2min (24 seg)
+                                </td>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">$1.44</td>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">$0.96</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">3min (36 seg)
+                                </td>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">$2.16</td>
+                                <td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color);">$1.44</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: 2rem;">🔧 Requisitos</h3>
+                    <ul>
+                        <li>FFmpeg instalado (para combinación de segmentos)</li>
+                        <li>Replicate API Token configurado</li>
+                        <li>Firebase activo</li>
+                        <li>Gemini API (opcional, para mejorar prompts)</li>
+                    </ul>
+
+                    <h3 style="margin-top: 2rem;">📚 Documentación Completa</h3>
+                    <p>Ver archivos en el proyecto:</p>
+                    <ul>
+                        <li><code>FRAME_LINKING_IMPLEMENTACION.md</code> - Guía técnica completa</li>
+                        <li><code>FRAME_LINKING_API.md</code> - Referencia de API</li>
+                        <li><code>FRAME_LINKING_GUIA.md</code> - Guía de usuario</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <!-- Toast Container -->
+        <div id="toast-container"></div>
+    </div>
+
+    <script src="framelink-ui.js"></script>
+</body>
+
+</html>

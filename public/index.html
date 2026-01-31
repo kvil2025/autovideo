@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoVideo AI - Generador de Videos con IA</title>
+  <meta name="description" content="Genera videos profesionales automáticamente usando IA y Gemini">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <div class="logo-icon">🎬</div>
+          <h1>AutoVideo <span class="gradient-text">AI</span></h1>
+        </div>
+        <nav class="nav">
+          <button class="nav-btn active" data-view="dashboard">
+            <span class="icon">📊</span>
+            Dashboard
+          </button>
+          <button class="nav-btn" data-view="create">
+            <span class="icon">✨</span>
+            Crear Video
+          </button>
+          <button class="nav-btn" data-view="settings">
+            <span class="icon">⚙️</span>
+            Configuración
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <div class="container">
+
+      <!-- Dashboard View -->
+      <section id="dashboard-view" class="view active">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Dashboard</h2>
+            <p class="view-subtitle">Gestiona tus videos generados con IA • Modelo: <strong>zeroscope-v2-xl</strong></p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-danger" id="delete-errors-btn" style="display: none;">
+              <span class="icon">🗑️</span>
+              Eliminar Videos con Error
+            </button>
+            <button class="btn btn-primary" id="new-video-btn">
+              <span class="icon">+</span>
+              Nuevo Video
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📹</div>
+            <div class="stat-content">
+              <div class="stat-label">Total Videos</div>
+              <div class="stat-value" id="stat-total">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-content">
+              <div class="stat-label">Generando</div>
+              <div class="stat-value" id="stat-generating">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+              <div class="stat-label">Completados</div>
+              <div class="stat-value" id="stat-completed">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+              <div class="stat-label">Publicados</div>
+              <div class="stat-value" id="stat-published">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Videos List -->
+        <div class="videos-section">
+          <h3 class="section-title">Mis Videos</h3>
+          <div id="videos-list" class="videos-grid">
+            <!-- Videos will be loaded here -->
+          </div>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-icon">🎬</div>
+            <h3>No hay videos aún</h3>
+            <p>Crea tu primer video con IA haciendo clic en "Nuevo Video"</p>
+            <button class="btn btn-primary" onclick="showView('create')">
+              <span class="icon">+</span>
+              Crear Primer Video
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Create Video View -->
+      <section id="create-view" class="view">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Crear Nuevo Video</h2>
+            <p class="view-subtitle">Describe el video que deseas generar con IA</p>
+          </div>
+        </div>
+
+        <div class="create-container">
+          <div class="form-card">
+            <form id="create-form">
+              <div class="form-group">
+                <label for="prompt" class="form-label">
+                  Descripción del Video
+                  <span class="label-required">*</span>
+                </label>
+                <textarea id="prompt" class="form-textarea" rows="6"
+                  placeholder="Ej: Un atardecer épico en las montañas con nubes dramáticas, cámara lenta, cinematográfico, 4K..."
+                  required></textarea>
+                <div class="form-hint">
+                  💡 Tip: Sé específico con detalles como iluminación, movimiento de cámara, estilo visual, etc.
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="duration" class="form-label">Duración</label>
+                <select id="duration" class="form-select">
+                  <option value="5s">5 segundos</option>
+                  <option value="10s">10 segundos</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="model" class="form-label">Modelo de IA</label>
+                <select id="model" class="form-select">
+                  <option value="zeroscope-v2-xl" selected>Zeroscope v2 XL (Rápido, Económico) 🚀</option>
+                  <option value="animatediff">AnimateDiff (Artístico, Animado) 🎨</option>
+                  <option value="stable-video-diffusion">Stable Video Diffusion (Realista, Alta Calidad) ⭐</option>
+                  <option value="luma-ray">Luma Ray (Premium, Cinematográfico) 💎</option>
+                </select>
+                <div class="form-hint">
+                  💰 Costo aproximado: Zeroscope ($0.03), AnimateDiff ($0.04), SVD ($0.06), Luma Ray ($0.08)
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="showView('dashboard')">
+                  Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary btn-large" id="generate-btn">
+                  <span class="icon">✨</span>
+                  Generar Video
+                  <div class="btn-shine"></div>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Preview/Tips Panel -->
+          <div class="tips-panel">
+            <h3 class="tips-title">💡 Consejos para mejores resultados</h3>
+            <div class="tip-item">
+              <div class="tip-icon">🎨</div>
+              <div class="tip-content">
+                <strong>Detalles visuales</strong>
+                <p>Menciona colores, iluminación y estilo artístico</p>
+              </div>
+            </div>
+            <div class="tip-item">
+              <div class="tip-icon">🎥</div>
+              <div class="tip-content">
+                <strong>Movimiento de cámara</strong>
+                <p>Especifica travellings, zooms o cámara estática</p>
+              </div>
+            </div>
+            <div class="tip-item">
+              <div class="tip-icon">⚡</div>
+              <div class="tip-content">
+                <strong>Acción y dinamismo</strong>
+                <p>Describe qué sucede en la escena</p>
+              </div>
+            </div>
+            <div class="tip-item">
+              <div class="tip-icon">🌟</div>
+              <div class="tip-content">
+                <strong>Calidad técnica</strong>
+                <p>Agrega términos como "4K", "cinematográfico", "alta calidad"</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings View -->
+      <section id="settings-view" class="view">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Configuración</h2>
+            <p class="view-subtitle">Gestiona tus API keys y preferencias</p>
+          </div>
+        </div>
+
+        <div class="settings-container">
+          <div class="settings-card">
+            <div class="settings-section">
+              <h3 class="settings-title">🔑 API Keys</h3>
+              <p class="settings-description">
+                Las API keys deben configurarse en el archivo <code>.env</code> del servidor.
+              </p>
+
+              <div class="api-status-list">
+                <div class="api-status-item" id="replicate-status">
+                  <div class="status-dot status-success"></div>
+                  <div class="status-content">
+                    <strong>Replicate API</strong>
+                    <p>Para generación de video (zeroscope-v2-xl)</p>
+                  </div>
+                </div>
+                <div class="api-status-item" id="firebase-status">
+                  <div class="status-dot status-success"></div>
+                  <div class="status-content">
+                    <strong>Firebase Firestore</strong>
+                    <p>Base de datos persistente</p>
+                  </div>
+                </div>
+                <div class="api-status-item" id="gemini-status">
+                  <div class="status-dot status-success"></div>
+                  <div class="status-content">
+                    <strong>Gemini 2.5-Flash</strong>
+                    <p>Optimización de prompts</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h3 class="settings-title">📖 Documentación</h3>
+              <p class="settings-description">
+                Guías completas para configurar el sistema
+              </p>
+              <div class="docs-links">
+                <a href="https://replicate.com/account/billing" target="_blank" class="doc-link">
+                  <span class="icon">🔗</span>
+                  Configurar Billing Replicate
+                </a>
+                <a href="https://replicate.com/account/api-tokens" target="_blank" class="doc-link">
+                  <span class="icon">🔗</span>
+                  Obtener API Token Replicate
+                </a>
+                <a href="https://console.firebase.google.com/project/autovid-9f4af" target="_blank" class="doc-link">
+                  <span class="icon">🔗</span>
+                  Firebase Console
+                </a>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" class="doc-link">
+                  <span class="icon">🔗</span>
+                  Obtener API Key Gemini
+                </a>
+                <a href="https://lumalabs.ai/" target="_blank" class="doc-link">
+                  <span class="icon">🔗</span>
+                  Luma AI (Alternativa)
+                </a>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h3 class="settings-title">ℹ️ Información</h3>
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="info-label">Versión</div>
+                  <div class="info-value">1.0.0</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Puerto</div>
+                  <div class="info-value" id="port-info">3000</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Backend</div>
+                  <div class="info-value">Node.js + Express</div>
+                </div>
+                <div class="info-item">
+                  <div class="info-label">Frontend</div>
+                  <div class="info-value">HTML5 + Vanilla JS</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Video Modal -->
+  <div id="video-modal" class="modal">
+    <div class="modal-overlay" onclick="closeVideoModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Video</h3>
+        <button class="modal-close" onclick="closeVideoModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <video id="modal-video" controls class="modal-video"></video>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="download-btn">
+            <span class="icon">📥</span>
+            Descargar
+          </button>
+          <button class="btn btn-primary" id="publish-btn">
+            <span class="icon">🚀</span>
+            Publicar en YouTube
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

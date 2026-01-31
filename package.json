@@ -1,0 +1,31 @@
+{
+    "name": "autovideo-ai",
+    "version": "1.0.0",
+    "description": "Plataforma de generación automática de videos con IA",
+    "type": "module",
+    "scripts": {
+        "dev": "node server-luma.js",
+        "start": "node server-luma.js",
+        "hf": "node server-free.js",
+        "replicate": "node server-replicate.js",
+        "legacy": "node server.js"
+    },
+    "dependencies": {
+        "@google/generative-ai": "^0.1.3",
+        "@huggingface/inference": "^2.6.4",
+        "axios": "^1.6.2",
+        "cors": "^2.8.5",
+        "dotenv": "^16.3.1",
+        "express": "^4.18.2",
+        "firebase": "^10.14.1",
+        "replicate": "^0.34.1"
+    },
+    "keywords": [
+        "ai",
+        "video",
+        "automation",
+        "sora"
+    ],
+    "author": "",
+    "license": "MIT"
+}
