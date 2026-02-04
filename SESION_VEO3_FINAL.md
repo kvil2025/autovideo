@@ -18,7 +18,7 @@ Integrar **Veo 3 de Google AI** en AutoVideo AI para generar videos largos de al
 ```
 ✅ Clave API creada: AutoVideo-Veo3
 ✅ Proyecto: Gemini Projectautovideo-veo3
-✅ API Key: AIzaSyBh8053S_tEdhWMVR-R5M840xl85c7JH_U
+✅ API Key: YOUR_GOOGLE_AI_API_KEY_HERE
 ✅ Agregada al .env
 ✅ Seguridad verificada (.gitignore)
 ```

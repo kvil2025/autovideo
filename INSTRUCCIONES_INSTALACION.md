@@ -174,7 +174,7 @@ node server-veo3.js
 cat .env | grep GOOGLE_AI_API_KEY
 
 # Debería mostrar:
-# GOOGLE_AI_API_KEY=AIzaSyBh8053S_tEdhWMVR-R5M840xl85c7JH_U
+# GOOGLE_AI_API_KEY=YOUR_GOOGLE_AI_API_KEY_HERE
 ```
 
 ### **Video no se genera:**

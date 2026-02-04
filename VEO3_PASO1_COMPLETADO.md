@@ -10,7 +10,7 @@
 ```
 ✅ Clave API creada: AutoVideo-Veo3
 ✅ Proyecto separado: Gemini Projectautovideo-veo3
-✅ API Key: AIzaSyBh8053S_tEdhWMVR-R5M840xl85c7JH_U
+✅ API Key: YOUR_GOOGLE_AI_API_KEY_HERE
 ✅ Estado: ACTIVA
 ```
 
@@ -42,7 +42,7 @@
 # Abre tu .env y agrega al final:
 
 # Google AI Studio (Veo 3)
-GOOGLE_AI_API_KEY=AIzaSyBh8053S_tEdhWMVR-R5M840xl85c7JH_U
+GOOGLE_AI_API_KEY=YOUR_GOOGLE_AI_API_KEY_HERE
 ```
 
 **Por qué manual:** El .env tiene permisos restringidos (BUENA práctica de seguridad).

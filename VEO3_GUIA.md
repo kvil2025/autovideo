@@ -270,7 +270,7 @@ moderna, grading cinematográfico azul-naranja"
 cat .env | grep GOOGLE_AI_API_KEY
 
 # 2. Si no existe, agregarla:
-echo "GOOGLE_AI_API_KEY=AIzaSyBh8053S_tEdhWMVR-R5M840xl85c7JH_U" >> .env
+echo "GOOGLE_AI_API_KEY=YOUR_GOOGLE_AI_API_KEY_HERE" >> .env
 
 # 3. Reiniciar servidor:
 node server-veo3.js

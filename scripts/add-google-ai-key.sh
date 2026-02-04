@@ -4,7 +4,7 @@
 # Este script NO se subirá a GitHub (.sh está en .gitignore)
 
 ENV_FILE=".env"
-API_KEY="AIzaSyBh8053S_tEdhWMVR-R5M840xl85c7JH_U"
+API_KEY="YOUR_GOOGLE_AI_API_KEY_HERE"
 
 # Verificar que .env existe
 if [ ! -f "$ENV_FILE" ]; then
