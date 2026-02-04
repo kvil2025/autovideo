@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veo 3 - AutoVideo AI</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Estilos específicos para Veo 3 */
+        .veo3-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .veo3-header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .veo3-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #64748b;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+
+        .info-box.success {
+            background: #f0fdf4;
+            border-left-color: #22c55e;
+        }
+
+        .info-box.warning {
+            background: #fffbeb;
+            border-left-color: #f59e0b;
+        }
+
+        .hint-text {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .project-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: box-shadow 0.3s;
+        }
+
+        .project-card:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .project-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-generating {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-view {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #5568d3;
+        }
+
+        .btn-download {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #16a34a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left: 4px solid #22c55e;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .toast.info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1e293b;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 2rem;">
+        <a href="index.html" class="back-link">← Volver a Videos Cortos</a>
+
+        <div class="veo3-header">
+            <h1>🎬 Veo 3 - Google AI</h1>
+            <div class="veo3-badge">
+                ✨ Videos largos hasta 5 minutos | Calidad cinematográfica | GRATIS con Google One
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="create">✨ Crear Video</button>
+            <button class="tab" data-tab="projects">📊 Mis Proyectos</button>
+            <button class="tab" data-tab="docs">📖 Documentación</button>
+        </div>
+
+        <!-- Tab: Crear Video -->
+        <div class="tab-content active" id="create">
+            <form id="createVideoForm">
+                <div class="form-group">
+                    <label for="prompt">Concepto del Video</label>
+                    <textarea id="prompt" name="prompt" required
+                        placeholder="Describe tu video con detalle. Ejemplo: 'Un viaje épico por las montañas al atardecer, comenzando en un valle verde y terminando en la cumbre nevada, con luz dorada y nubes dramáticas'"
+                        maxlength="1000"></textarea>
+                    <div class="hint-text" id="promptHint">
+                        Prompts detallados generan mejores videos. Incluye escenarios, iluminación, movimientos de
+                        cámara.
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="durationType">Tipo de Video</label>
+                        <select id="durationType" name="durationType" required>
+                            <option value="native">Nativo (hasta 1 min)</option>
+                            <option value="long">Largo (Frame Linking)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="nativeDurationGroup">
+                        <label for="duration">Duración</label>
+                        <select id="duration" name="duration" required>
+                            <option value="5">5 segundos</option>
+                            <option value="10">10 segundos</option>
+                            <option value="20">20 segundos</option>
+                            <option value="30" selected>30 segundos</option>
+                            <option value="60">1 minuto</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="longDurationGroup" style="display: none;">
+                        <label for="totalDuration">Duración Total</label>
+                        <select id="totalDuration" name="totalDuration">
+                            <option value="90">1.5 minutos</option>
+                            <option value="120">2 minutos</option>
+                            <option value="180">3 minutos</option>
+                            <option value="240">4 minutos</option>
+                            <option value="300">5 minutos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="aspectRatio">Formato</label>
+                        <select id="aspectRatio" name="aspectRatio" required>
+                            <option value="16:9" selected>16:9 - Horizontal (YouTube)</option>
+                            <option value="9:16">9:16 - Vertical (TikTok/Reels)</option>
+                            <option value="1:1">1:1 - Cuadrado (Instagram)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quality">Calidad</label>
+                        <select id="quality" name="quality" required>
+                            <option value="high" selected>Alta (mejor calidad, más lento)</option>
+                            <option value="standard">Estándar (más rápido)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="enhancePrompt" name="enhancePrompt" checked>
+                    <label for="enhancePrompt">Optimizar prompt con Gemini AI (recomendado)</label>
+                </div>
+
+                <div class="info-box" id="estimationBox">
+                    <strong>⏱️ Tiempo estimado:</strong> <span id="estimatedTime">2-3 minutos</span><br>
+                    <strong>💰 Costo:</strong> <span id="estimatedCost">$0.00 (GRATIS con Google One)</span>
+                </div>
+
+                <button type="submit" class="btn-primary" id="generateBtn">
+                    🎬 Generar Video con Veo 3
+                </button>
+            </form>
+
+            <!-- Tips -->
+            <div class="info-box success" style="margin-top: 2rem;">
+                <strong>💡 Tips para mejores resultados:</strong>
+                <ul style="margin: 0.5rem 0 0 1.5rem;">
+                    <li>Sé específico con detalles visuales (colores, iluminación, atmósfera)</li>
+                    <li>Menciona movimientos de cámara (panorámica, zoom, tracking)</li>
+                    <li>Describe la progresión temporal claramente</li>
+                    <li>Para videos largos, piensa en una narrativa con inicio, desarrollo y final</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tab: Mis Proyectos -->
+        <div class="tab-content" id="projects">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="margin: 0;">📊 Mis Proyectos Veo 3</h2>
+                <button class="btn-small btn-view" onclick="loadProjects()">🔄 Actualizar</button>
+            </div>
+
+            <div id="projectsList"></div>
+        </div>
+
+        <!-- Tab: Documentación -->
+        <div class="tab-content" id="docs">
+            <h2>📖 Documentación Veo 3</h2>
+
+            <div class="info-box">
+                <strong>¿Qué es Veo 3?</strong>
+                <p>Veo 3 es el modelo de generación de video de Google AI, incluido en Google One AI Premium.
+                    Ofrece calidad cinematográfica y es GRATIS para usuarios con el plan.</p>
+            </div>
+
+            <h3 style="margin-top: 2rem;">✨ Características</h3>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎬</div>
+                    <div class="feature-title">Videos Nativos</div>
+                    <p>Genera videos de hasta 1 minuto sin segmentos, con coherencia visual perfecta.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔗</div>
+                    <div class="feature-title">Frame Linking</div>
+                    <p>Crea videos largos hasta 5 minutos combinando segmentos de 1 minuto.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-title">Múltiples Formatos</div>
+                    <p>16:9 para YouTube, 9:16 para TikTok/Reels, 1:1 para Instagram.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">✨</div>
+                    <div class="feature-title">Alta Calidad</div>
+                    <p>Calidad cinematográfica con dos niveles: estándar y alto.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <div class="feature-title">AI Enhancement</div>
+                    <p>Optimización automática de prompts con Gemini 2.5 Flash.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <div class="feature-title">GRATIS</div>
+                    <p>Incluido en tu plan Google One AI Premium, sin costos adicionales.</p>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 2rem;">⏱️ Tiempos de Generación</h3>
+            <div class="info-box warning">
+                <ul style="margin: 0.5rem 0 0 1.5rem;">
+                    <li><strong>5-10s:</strong> 1-2 minutos</li>
+                    <li><strong>20-30s:</strong> 2-3 minutos</li>
+                    <li><strong>60s:</strong> 3-5 minutos</li>
+                    <li><strong>2-5 min (Frame Linking):</strong> 10-25 minutos</li>
+                </ul>
+            </div>
+
+            <h3 style="margin-top: 2rem;">🔗 Enlaces Útiles</h3>
+            <ul>
+                <li><a href="https://aistudio.google.com" target="_blank">Google AI Studio</a></li>
+                <li><a href="https://ai.google.dev/gemini-api/docs" target="_blank">Documentación Veo 3</a></li>
+                <li><a href="VEO3_GUIA.md" target="_blank">Guía Completa (local)</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="veo3-ui.js"></script>
+</body>
+
+</html>

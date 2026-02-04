@@ -24,7 +24,7 @@ AutoVideo AI es una plataforma completa que permite generar videos con inteligen
 
 ## 🏗️ ARQUITECTURA
 
-### **Sistema Dual:**
+### **Sistema Triple:**
 
 ```
 📦 AutoVideo AI
@@ -34,11 +34,19 @@ AutoVideo AI es una plataforma completa que permite generar videos con inteligen
 │   ├─ public/app.js
 │   └─ 4 modelos de IA
 │
-└─ 🔗 Frame Linking (Puerto 3001)
-    ├─ server-framelink.js
-    ├─ public/framelink.html
-    ├─ public/framelink-ui.js
-    └─ Videos largos multi-segmento
+├─ 🔗 Frame Linking (Puerto 3001)
+│   ├─ server-framelink.js
+│   ├─ public/framelink.html
+│   ├─ public/framelink-ui.js
+│   └─ Videos largos multi-segmento (Replicate)
+│
+└─ ✨ Veo 3 - Google AI (Puerto 3002) ← NUEVO
+    ├─ server-veo3.js
+    ├─ public/veo3.html
+    ├─ public/veo3-ui.js
+    ├─ Videos nativos hasta 1 minuto
+    ├─ Videos largos hasta 5 minutos
+    └─ GRATIS con Google One AI Premium
 ```
 
 ---
@@ -61,13 +69,17 @@ npm install
 ### **2. Ejecutar:**
 
 ```bash
-# Terminal 1: Videos Cortos
+# Terminal 1: Videos Cortos (Replicate)
 node server-replicate.js
 # → http://localhost:3000
 
-# Terminal 2: Frame Linking (Videos Largos)
+# Terminal 2: Frame Linking (Replicate - Videos Largos)
 node server-framelink.js
 # → http://localhost:3001/framelink.html
+
+# Terminal 3: Veo 3 (Google AI - GRATIS) ← NUEVO
+node server-veo3.js
+# → http://localhost:3002/veo3.html
 ```
 
 ---
@@ -90,6 +102,15 @@ node server-framelink.js
 📄 FRAME_LINKING_GUIA.md - Para usuarios
 📄 FRAME_LINKING_API.md - Para developers
 📄 FRAME_LINKING_IMPLEMENTACION.md - Detalles técnicos
+```
+
+### **Veo 3 (Google AI):** ← NUEVO
+
+```
+📄 VEO3_GUIA.md - Guía completa de usuario
+📄 VEO3_PASO1_COMPLETADO.md - Setup credenciales
+📄 VEO3_PASO2_COMPLETADO.md - Servidor
+📄 VEO3_PASO3_COMPLETADO.md - UI Web
 ```
 
 ---
